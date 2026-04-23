@@ -52,6 +52,18 @@ onet = pd.read_excel("data/Skills.xlsx")
 # keep only the level values in the dataset
 onet = onet[onet["Scale Name"] == "Level"]
 
+# filter for given 30 construction related jobs
+job_codes = [
+    "11-9021.00","47-2031.00","47-2111.00","47-2221.00","47-2152.00",
+    "47-2081.00","47-2132.00","47-4021.00","17-2051.00","17-2051.01",
+    "47-2071.00","47-2073.00","47-4051.00","47-2151.00","47-2072.00",
+    "47-2171.00","47-4061.00","47-1011.00","13-1082.00","11-9041.00",
+    "11-3013.00","49-9021.00","47-2141.00","47-3011.00","47-2021.00",
+    "47-2061.00","17-3022.00","47-4099.00","47-4011.00","47-2231.00"
+]
+
+onet = onet[onet["O*NET-SOC Code"].isin(job_codes)]
+
 '''
 Pivot into matrix:
 
@@ -64,6 +76,12 @@ pivot = onet.pivot(
     columns="Element Name",
     values="Data Value"
 )
+
+
+pivot_reset = pivot.reset_index()
+
+# Save to CSV
+pivot_reset.to_csv("filtered_job_skills_for_pca.csv", index=False)
 
 # fill na with 0 integer values - useful for cosine sim 
 pivot = pivot.fillna(0)
@@ -130,9 +148,11 @@ def parse_resume_onet(text):
     }
 
 
+resume_folder = "data/resumes"
 
-
-resume_folder = "resumes"
+'''
+for loop for extracting text from resumes
+'''
 
 for filename in os.listdir(resume_folder):
     filepath = os.path.join(resume_folder, filename)
@@ -187,7 +207,7 @@ for filename in os.listdir(resume_folder):
     df_jobs_pca['type'] = 'Job'
     df_jobs_pca['label'] = job_roles
 
-    # Resume loaded into PCA 3D sp
+    # Resume loaded into PCA 3D 
     df_res_pca = pd.DataFrame(X_res_pca, columns=['PC1', 'PC2', 'PC3'])
     df_res_pca['type'] = 'Resume'
     df_res_pca['label'] = filename
